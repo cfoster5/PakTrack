@@ -2,23 +2,24 @@
 
 PakTrack lists the Ready or Not mods in your Paks folder, shows how much space they use, and checks each file against Nexus Mods. The Windows launcher also lets you move individual mods to the Recycle Bin.
 
-## Run it on Windows
+## Choose how to run PakTrack
 
-1. [Download PakTrack.zip](https://github.com/cfoster5/PakTrack/releases/latest/download/PakTrack.zip) and extract it anywhere outside your game folder.
-2. Open `PakTrack.exe`. It looks for Ready or Not in the default Steam folder, then checks your other Steam libraries. Your browser opens a local dashboard.
-3. Wait for the Nexus check to finish. Choose **Needs review** in the status filter to see which files need a closer look.
+[Download PakTrack.zip](https://github.com/cfoster5/PakTrack/releases/latest/download/PakTrack.zip) and extract it outside your game folder. Pick either file. Each works on its own.
 
-You don't need Node.js, a Nexus account, or an API key. To check new mods, click **Rescan mods**.
+* Open **PakTrack.html** in Chrome or Edge to choose your folder. This version can only read files.
+* Open **PakTrack.exe** on Windows to find your Steam installation automatically. The launcher opens the same page in your browser and lets you move mods to the Recycle Bin.
+
+Neither version needs an installer, a Nexus account, or an API key. After you change your mods, click **Rescan mods**.
 
 ## Pick a folder yourself
-
-If the launcher can't find the game, or you'd prefer to skip the executable, open `PakTrack.html` in Chrome or Edge.
 
 In Steam, right-click Ready or Not and open **Manage**, then choose **Browse local files**. Inside that folder, follow `ReadyOrNot\Content\Paks`. Click **Choose Paks folder** in PakTrack and select that same folder. If your browser blocks access to Program Files, use the alternate folder picker.
 
 Select the whole Paks folder. PakTrack checks subfolders like `~mods` and skips signed base game files.
 
 ## Read the results
+
+Once the Nexus check finishes, select **Needs review** in the status filter to see which files need a closer look.
 
 Each row represents one PAK file. A mod can ship several files, so different components may link to the same Nexus page. Select a row to see the filename, exact size, and matching download. Click the size heading to find your largest files.
 
