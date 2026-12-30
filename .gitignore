@@ -1,0 +1,9 @@
+node_modules/
+cache.json
+*.log
+.env*
+/*.png
+/PakTrack.exe
+/PakTrack.zip
+/PakTrack.html
+/public/style.css

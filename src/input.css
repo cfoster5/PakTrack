@@ -1,0 +1,180 @@
+@import "tailwindcss";
+@source "../public/index.html";
+@source "../public/app.js";
+@source "../portable.js";
+@source "../build.js";
+
+@theme {
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-display: "Barlow", Arial, sans-serif;
+  --color-tactical-bg: #0e1013;
+  --color-tactical-nav: #131519;
+  --color-tactical-surface: #16191d;
+  --color-tactical-panel: #181b20;
+  --color-tactical-elevated: #191c21;
+  --color-tactical-head: #1d2025;
+  --color-tactical-hover: #23272d;
+  --color-tactical-line: #2a2e34;
+  --color-tactical-border: #30343b;
+  --color-tactical-mute: #999fa9;
+  --color-tactical-text: #f4f5f7;
+  --color-tactical-red: #ed4045;
+  --color-tactical-red-bright: #ff5357;
+  --color-tactical-red-kicker: #ff5959;
+  --color-tactical-good: #56dba1;
+  --color-tactical-warn: #ffbb62;
+  --color-tactical-info: #87aeff;
+}
+
+@font-face {
+  font-family: Inter;
+  src: url(inter.woff2);
+}
+
+@font-face {
+  font-family: Barlow;
+  src: url(barlow.woff2);
+}
+
+@layer base {
+  body {
+    color-scheme: dark;
+  }
+
+  option {
+    background: var(--color-tactical-elevated);
+  }
+
+  dialog::backdrop {
+    background: #06070ac9;
+  }
+}
+
+@layer components {
+  .lucide {
+    width: 18px;
+    height: 18px;
+    flex: none;
+    stroke-width: 1.8;
+  }
+
+  .hero-banner {
+    background:
+      linear-gradient(
+        90deg,
+        #17191d 0%,
+        #17191dfa 25%,
+        #16171bcb 42%,
+        transparent 72%
+      ),
+      linear-gradient(0deg, #100f14a6, transparent 80%),
+      url(hero.jpg) 7% 32% / 133% auto;
+  }
+
+  @media (max-width: 950px) {
+    .hero-banner {
+      background-size: auto, auto, cover;
+      background-position: center;
+    }
+  }
+
+  @media (max-width: 740px) {
+    .hero-banner {
+      background-position:
+        0,
+        0,
+        30% center;
+    }
+  }
+
+  .kicker-bar::before {
+    content: "";
+    height: 2px;
+    width: 23px;
+    background: currentColor;
+  }
+
+  #connected::before,
+  .badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: none;
+  }
+
+  #connected::before {
+    background: #55dca1;
+    box-shadow: 0 0 8px #55dca155;
+  }
+
+  #connected.off::before {
+    background: #eda955;
+    box-shadow: none;
+  }
+
+  .badge {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  .badge::before {
+    width: 6px;
+    height: 6px;
+  }
+
+  .symbol {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+  }
+
+  #scan:disabled svg {
+    animation: spin 1s linear infinite;
+  }
+}
+
+.start :is(#stats, .tools, .titleline, .table-panel, #change, #alt-picker, #total) {
+  display: none;
+}
+
+.start .hero-banner {
+  border-radius: 12px;
+  border-bottom: 1px solid #323238;
+}
+
+@media (max-width: 740px) {
+  .start .path span {
+    white-space: normal;
+    max-width: 100%;
+  }
+}
+
+/* Widen the library gradually without magnifying the whole interface. */
+@media (min-width: 2100px) {
+  header nav, main {
+    width: clamp(1200px, calc(50vw + 150px), 1840px);
+  }
+  .row .thumb {
+    width: clamp(144px, calc(4vw + 60px), 192px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+  .hero-banner {
+    background-position: center, center, right 33%;
+    background-size: auto, auto, 96% auto;
+  }
+}
+@media (min-width: 2700px) {
+  #head, .row {
+    grid-template-columns: minmax(0, 3.85fr) 1.1fr 1fr 1fr 1fr 1.3fr 44px;
+    @apply gap-4 px-6;
+  }
+  .row { @apply text-sm py-2.5; }
+  .mod { @apply gap-5; }
+  .mod b { @apply text-base; }
+  .mod small, .row .badge { @apply text-[13px]; }
+  #head button { @apply text-xs; }
+  .tools label, .tools button, .titleline label { @apply text-sm; }
+  .hero-banner { background-size: auto, auto, 84% auto; }
+  dialog { width: 560px; }
+  #details img { max-height: 320px; }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PakTrack | Ready or Not</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="icons.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body class="m-0 bg-tactical-bg text-tactical-text font-sans text-sm antialiased">
+    <header class="border-b border-tactical-line bg-tactical-nav">
+      <nav class="w-[min(1200px,92%)] mx-auto flex items-center gap-2.5 h-[58px] md:h-[68px]">
+        <div class="brand flex items-center gap-2.5 text-lg md:text-[21px] font-bold tracking-[-0.9px]">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="#ff4949" aria-hidden="true">
+            <path
+              d="M1 9 16 1l15 8-15 8zM1 13l15 8 15-8v5l-15 8-15-8zM1 21l15 8 15-8v4l-15 7-15-7z"
+            /></svg
+          >PakTrack
+        </div>
+        <div class="flex-1"></div>
+        <small id="connected" class="flex items-center gap-2 text-[11px] md:text-[13px] text-tactical-mute"></small
+        ><button
+          id="info"
+          type="button"
+          aria-label="Scan information"
+          class="ml-0 md:ml-2.5 p-1.5 rounded-lg border-0 bg-transparent text-[#adb3bd] hover:bg-tactical-hover hover:text-white cursor-pointer inline-flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tactical-mute"
+        >
+          <i data-lucide="info"></i>
+        </button>
+      </nav>
+    </header>
+    <main class="w-[min(1200px,92%)] mx-auto pb-8">
+      <section class="hero hero-banner mt-4 md:mt-7 px-[17px] py-[22px] md:px-[38px] md:py-[33px] rounded-t-[13px] border border-[#323238] border-b-0">
+        <div class="kicker kicker-bar flex items-center gap-2.5 text-tactical-red-kicker text-[11px] font-bold tracking-[2.2px]">MOD LIBRARY</div>
+        <h1 class="font-display text-[46px] md:text-[64px] leading-[0.99] mt-2 mb-3.5 tracking-[0.2px]">READY OR NOT</h1>
+        <div class="path flex flex-wrap md:flex-nowrap items-center gap-2.5 text-[#b8bac2] text-xs">
+          <i data-lucide="folder" class="w-4 h-4 shrink-0"></i><span id="folder" class="truncate max-w-[65vw] md:max-w-[600px]"></span>
+        </div>
+        <div class="scanline flex flex-wrap items-center gap-2.5 md:gap-[18px] mt-6">
+          <button
+            id="scan"
+            type="button"
+            class="h-[42px] px-[19px] rounded-[7px] bg-tactical-red hover:bg-tactical-red-bright disabled:opacity-75 text-white font-semibold border-0 cursor-pointer inline-flex items-center justify-center gap-2.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <i data-lucide="refresh-cw"></i><span>Rescan mods</span></button
+          ><small id="updated" class="text-[11px] md:text-[13px] text-tactical-mute"></small>
+        </div>
+      </section>
+      <div id="stats" class="grid grid-cols-2 md:grid-cols-4 border border-tactical-line bg-tactical-panel rounded-b-xl py-4 md:py-[23px] gap-y-[18px] md:gap-y-0"></div>
+      <div class="titleline flex items-center gap-2.5 mt-[22px] md:mt-8 mb-[18px]">
+        <h2 class="text-lg md:text-[22px] tracking-[-0.6px] m-0 font-semibold">Installed mods</h2>
+        <span id="count" class="text-[#c3c7ce] bg-[#23262c] px-2.5 py-[3px] rounded-md font-semibold text-[13px] tabular-nums"></span>
+        <div class="flex-1"></div>
+        <label class="toggle flex items-center gap-1.5 text-[11px] md:text-[13px] text-[#b2b6be] cursor-pointer"
+          ><input type="checkbox" id="disabled" class="accent-tactical-red w-[15px] h-[15px]" /> Include disabled</label
+        >
+      </div>
+      <div class="tools flex flex-wrap md:flex-nowrap items-center gap-[7px] md:gap-3 mb-[18px]">
+        <label class="search flex-1 basis-full md:basis-auto min-w-[220px] flex items-center gap-2.5 h-[42px] px-3.5 rounded-[7px] border border-tactical-border bg-tactical-elevated text-[#d6dae1] text-[13px] hover:bg-tactical-hover focus-within:outline focus-within:outline-1 focus-within:outline-[#999]"
+          ><i data-lucide="search" class="text-tactical-mute"></i
+          ><input
+            type="search"
+            id="search"
+            placeholder="Search mods, authors or files..."
+            aria-label="Search mods"
+            class="h-full w-full min-w-0 bg-transparent border-0 text-inherit outline-none placeholder:text-[#9298a3]"
+        /></label>
+        <label class="flex items-center gap-1 md:gap-2.5 h-[42px] px-2 md:px-3.5 rounded-[7px] border border-tactical-border bg-tactical-elevated text-[#d6dae1] text-xs md:text-[13px] hover:bg-tactical-hover"
+          ><i data-lucide="layers-3" class="hidden md:block text-tactical-mute"></i
+          ><select id="category" aria-label="Category" class="h-full bg-transparent border-0 text-inherit cursor-pointer max-w-[34vw] md:max-w-none focus:outline-none"></select
+        ></label>
+        <label class="flex items-center gap-1 md:gap-2.5 h-[42px] px-2 md:px-3.5 rounded-[7px] border border-tactical-border bg-tactical-elevated text-[#d6dae1] text-xs md:text-[13px] hover:bg-tactical-hover"
+          ><i data-lucide="list-filter" class="hidden md:block text-tactical-mute"></i
+          ><select id="status" aria-label="Status" class="h-full bg-transparent border-0 text-inherit cursor-pointer max-w-[34vw] md:max-w-none focus:outline-none"></select
+        ></label>
+        <button
+          id="sort"
+          type="button"
+          title="Sort by file size"
+          class="flex items-center justify-center gap-1 md:gap-2.5 h-[42px] px-2.5 md:px-[15px] rounded-[7px] border border-tactical-border bg-tactical-elevated text-[#d6dae1] text-xs md:text-[13px] font-medium hover:bg-tactical-hover hover:text-white cursor-pointer"
+        >
+          <i data-lucide="arrow-down-wide-narrow" class="text-tactical-mute"></i> Size
+        </button>
+      </div>
+      <div id="notice" role="status" class="empty:hidden text-[#ffc16f] text-[13px] mb-[18px]"></div>
+      <section class="table-panel bg-tactical-surface border border-tactical-line rounded-[10px] overflow-hidden">
+        <div id="head" class="grid items-center gap-[5px] md:gap-2.5 px-3 lg:px-[21px] h-[44px] bg-tactical-head grid-cols-[minmax(0,1fr)_72px_95px] md:grid-cols-[minmax(0,3fr)_1fr_1fr_1fr_1.4fr_32px] lg:grid-cols-[minmax(0,3.3fr)_1.12fr_1fr_1fr_1fr_1.34fr_40px]"></div>
+        <div id="rows"></div>
+      </section>
+      <footer id="total" class="text-center py-[30px] text-tactical-mute text-[13px]"></footer>
+    </main>
+    <dialog class="w-[min(480px,92vw)] m-auto bg-tactical-elevated border border-[#383d46] text-white rounded-[14px] p-[30px] break-words">
+      <button
+        id="close"
+        type="button"
+        aria-label="Close"
+        class="float-right w-8 h-8 rounded-[7px] border border-tactical-border bg-tactical-elevated hover:bg-tactical-hover text-white cursor-pointer inline-flex items-center justify-center"
+      ><i data-lucide="x"></i></button>
+      <div id="details"></div>
+    </dialog>
+  </body>
+</html>

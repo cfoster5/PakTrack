@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "build:css": "node node_modules/@tailwindcss/cli/dist/index.mjs -i src/input.css -o public/style.css --minify",
+    "build": "node build.js",
+    "test:unit": "node verify-unit.js",
+    "test:portable": "node verify-portable.js",
+    "test:launcher": "node verify-launcher.js"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "playwright-core": "^1.66.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "name": "paktrack",
+  "version": "1.0.0"
+}
