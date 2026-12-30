@@ -4,7 +4,7 @@ PakTrack lists the Ready or Not mods in your Paks folder, shows how much space t
 
 ## Choose how to run PakTrack
 
-Choose one download. Each works on its own.
+Choose one based on the features you want. Each works on its own.
 
 * Download [PakTrack.html](https://github.com/cfoster5/PakTrack/releases/latest/download/PakTrack.html) and open it in Chrome or Edge to choose your folder. This version can only read files.
 * On Windows, extract [PakTrack.zip](https://github.com/cfoster5/PakTrack/releases/latest/download/PakTrack.zip) outside your game folder. Open **PakTrack.exe** to find your Steam installation automatically. The launcher opens the same page in your browser and lets you move mods to the Recycle Bin.
