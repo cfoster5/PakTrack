@@ -1,6 +1,6 @@
 # Contributing to PakTrack
 
-Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for new commits. Start the subject with the change type and describe what changed.
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for new commits. Start the subject with the change type. Write the description in the imperative mood. Use verbs such as `add`, `fix`, or `remove`.
 
 ```text
 feat: add a Recycle Bin action for individual mods
