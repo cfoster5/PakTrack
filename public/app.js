@@ -356,8 +356,42 @@ function details(x) {
           esc(x.summary) +
           "</p>"
         : "") +
-      links,
+      links +
+      (x.recycleToken
+        ? '<button type="button" id="delete-pak" class="flex mt-5 items-center gap-2 rounded-lg border border-red-400/40 text-red-300 hover:bg-red-500/10 cursor-pointer px-4 py-2">Delete PAK</button><p id="delete-error" role="alert" class="mt-2 text-red-300"></p>'
+        : '<p class="mt-5 text-xs text-tactical-mute">Read only. The Windows launcher can remove eligible mods after it finds your Steam installation.</p>'),
   );
+  if (x.recycleToken) $("delete-pak").onclick = () => recyclePak(x);
+}
+
+async function recyclePak(x) {
+  const button = $("delete-pak");
+  const error = $("delete-error");
+  if ($("scan").disabled || !data.rows.includes(x)) {
+    error.textContent = "Wait for the scan to finish, then reopen this file.";
+    return;
+  }
+  const path = data.root + "\\" + x.f.replaceAll("/", "\\");
+  if (!confirm("Move this file to the Recycle Bin?\n\n" + path + "\n" + size(x.size) +
+    "\n\nOther mods may depend on this file. Close Ready or Not first. Cancel if Windows asks to delete it permanently.")) return;
+  button.disabled = true;
+  $("close").disabled = true;
+  dialog.oncancel = (event) => event.preventDefault();
+  dialog.onclick = null;
+  try {
+    const response = await fetch("recycle", {method:"POST", headers:{"X-PakTrack-File":x.recycleToken}});
+    if (response.status !== 204) throw Error();
+    data.rows = data.rows.filter(row => row !== x);
+    dialog.close();
+    draw();
+    $("notice").textContent = "Removed " + x.f + ". To undo, restore it from the Recycle Bin and rescan.";
+  } catch {
+    error.textContent = "Could not confirm removal. Check the folder, close the game and rescan before trying again.";
+  } finally {
+    $("close").disabled = false;
+    dialog.oncancel = null;
+    dialog.onclick = closeBackdrop;
+  }
 }
 $("rows").onclick = (e) => {
   const row = e.target.closest(".row");
@@ -392,14 +426,13 @@ $("scan").onclick = () =>
   window.portableScan ? window.portableScan() : load(true);
 const dialog = document.querySelector("dialog");
 $("close").onclick = () => dialog.close();
-dialog.onclick = (e) => {
-  if (e.target === dialog) dialog.close();
-};
+function closeBackdrop(e) { if (e.target === dialog) dialog.close(); }
+dialog.onclick = closeBackdrop;
 $("info").onclick = () =>
   show(
     '<h2 class="text-[22px] tracking-[-0.6px] font-semibold my-3">About this scan</h2>' +
       '<p class="text-[#babfc9] leading-relaxed my-3">PakTrack scans Paks and its subfolders. It skips signed base game files. Select "Include disabled" to see .pak.disabled files. The summary counts active files only.</p>' +
-      '<p class="text-[#babfc9] leading-relaxed my-3">PakTrack sends file sizes, including those of disabled files, and mod IDs to Nexus Mods. Thumbnails load from staticdelivery.nexusmods.com. PakTrack never uploads or changes your game files.</p>' +
+      '<p class="text-[#babfc9] leading-relaxed my-3">PakTrack sends file sizes, including those of disabled files, and mod IDs to Nexus Mods. Thumbnails load from staticdelivery.nexusmods.com. Your PAK files stay on your computer. The Windows launcher can move individual mods to the Recycle Bin after you confirm.</p>' +
       '<p class="text-[#babfc9] leading-relaxed my-3">"Up to date" means a current main download contains a file with the same name and size. "Update available" means PakTrack found a newer release for that file. If several mods include it, open the row to compare the matches.</p>' +
       '<p class="text-[#babfc9] leading-relaxed my-3">Select a row or press Enter to see the exact byte count and the matching Nexus download.</p>',
   );

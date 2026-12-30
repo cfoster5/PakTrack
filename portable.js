@@ -83,6 +83,7 @@ async function analyze(root, entries, options = {}) {
         name: file.name.replace(/\.disabled$/i, ""),
         size: file.size,
         mtimeMs: file.lastModified,
+        recycleToken: detected ? file.recycleToken : null,
       });
     } catch (e) {
       console.warn("Skipped unreadable file:", f, e);

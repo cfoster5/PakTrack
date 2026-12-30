@@ -4,7 +4,8 @@
     "build": "node build.js",
     "test:unit": "node verify-unit.js",
     "test:portable": "node verify-portable.js",
-    "test:launcher": "node verify-launcher.js"
+    "test:launcher": "node verify-launcher.js",
+    "test:recycle": "node verify-recycle.js"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
@@ -12,5 +13,5 @@
     "tailwindcss": "^4.3.5"
   },
   "name": "paktrack",
-  "version": "1.0.0"
+  "version": "1.1.0"
 }

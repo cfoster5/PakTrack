@@ -1,6 +1,6 @@
 # PakTrack
 
-PakTrack lists the Ready or Not mods in your Paks folder, shows how much space they use, and checks each file against Nexus Mods. It never installs, updates, or deletes mods.
+PakTrack lists the Ready or Not mods in your Paks folder, shows how much space they use, and checks each file against Nexus Mods. The Windows launcher also lets you move individual mods to the Recycle Bin.
 
 ## Run it on Windows
 
@@ -33,6 +33,14 @@ Each row represents one PAK file. A mod can ship several files, so different com
 | Not checked | PakTrack hasn't checked this file yet. Try rescanning when you're online. |
 
 A match tells you about the download. It doesn't guarantee identical contents or compatibility with your game version. The summary counts active files only. Select **Include disabled** to see files ending in `.pak.disabled`.
+
+## Delete a mod
+
+Close Ready or Not and run `PakTrack.exe`. Let the launcher find your Steam installation. Open a row, choose **Delete PAK**, and check the full path before you confirm. PakTrack asks Windows to move only that file to the Recycle Bin. If Windows asks to delete it permanently, cancel.
+
+Other mods may depend on the file. To undo a deletion, restore the file in the Windows Recycle Bin and click **Rescan mods**.
+
+Manual folder scans and the standalone HTML page are read-only. PakTrack also protects signed files, numbered Windows game chunks, and files that changed since the scan.
 
 ## What leaves your computer
 
