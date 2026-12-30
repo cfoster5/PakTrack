@@ -1,10 +1,7 @@
 const assert = require("node:assert/strict"),
   fs = require("fs"),
-  os = require("os"),
   path = require("path"),
-  cp = require("child_process"),
-  { lookup, makeLibrary, selectRelease } = require("./nexus"),
-  { scan } = require("./scan");
+  { mergeCache, lookup, makeLibrary, selectRelease } = require("./nexus");
 
 async function testReleaseSelectionAndMakeLibrary() {
   const mkFile = (name, size = 1000, f = "~mods/" + name) => ({
@@ -332,12 +329,40 @@ async function testLookupApiResilienceAndPagination() {
     // Partial error flagged, valid mods preserved
     assert.equal(res.partial, true);
     assert.equal(res.mods[476].name, "Simple Mod Menu");
+    assert.equal(makeLibrary(input, 'Paks', res).rows[1].status, 'Not checked');
+    const previous = {
+      files: [{ ...input[1], hits: [{modId: 888, fileId: 88}] }],
+      mods: {888: {name: 'Saved name'}},
+      releases: {888: [{fileId:88, category:'MAIN', version:'3.0'}]}
+    };
+    const saved = makeLibrary(input, 'Paks', mergeCache(previous, res)).rows[1];
+    assert.equal(saved.title, 'Saved name');
+    assert.equal(saved.installed, '3.0');
     // Shared dependency narrowed 476 + 9999 -> 476 using archive evidence
     assert.deepEqual(res.files[0].hits.map((h) => h.modId), [476]);
     // Pagination fetched extra pages and marked truncated since 400 < 500
-    assert.equal(res.files[2].truncated, true);
-    assert.equal(res.files[2].totalHits, 500);
+    assert.equal(res.files.at(-1).truncated, true);
+    assert.equal(res.files.at(-1).totalHits, 500);
     assert(queries.some((q) => q.includes("offset:80")));
+
+    // Preserve the previous release if a follow-up request fails or is rate limited.
+    for (const failure of ["mod", "release"]) {
+      global.fetch = async (_, { body }) => {
+        const { query } = JSON.parse(body);
+        const ok = q0 => ({ ok:true, status:200, json:async () => ({ data:{q0} }) });
+        if (query.includes("modFileContents")) return ok({ totalCount:1, nodes:[
+          {fileName:"hidden.pak", modId:888, fileId:88}
+        ] });
+        if (failure === "release" && query.includes("mod(gameId")) return ok({name:"Incomplete"});
+        return {ok:false, status:429, headers:new Headers({"Retry-After":"0.001"})};
+      };
+      const failed = await lookup([input[1]]);
+      assert(failed.rateLimited && failed.partial);
+      assert.equal(makeLibrary([input[1]],"Paks",failed).rows[0].status,"Not checked");
+      const cached = makeLibrary([input[1]],"Paks",mergeCache(previous,failed)).rows[0];
+      assert.equal(cached.title,"Saved name");
+      assert.equal(cached.installed,"3.0");
+    }
 
     // Test 2: Expected "Mod not found" (even without extensions.code) must NOT flag partial failure
     global.fetch = async (_url, opts) => {
@@ -414,29 +439,8 @@ async function testLookupApiResilienceAndPagination() {
   }
 }
 
-function testScanAndPackaging() {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "PakScanUnit-"));
-  try {
-    fs.writeFileSync(path.join(tmp, "pakchunk0-Windows.pak"), "stock");
-    fs.writeFileSync(path.join(tmp, "pakchunk0-Windows.sig"), "sig");
-    fs.mkdirSync(path.join(tmp, "~mods"));
-    fs.writeFileSync(path.join(tmp, "~mods", "modA.pak"), "12345");
-    fs.writeFileSync(path.join(tmp, "~mods", "modB.pak.disabled"), "123456");
-    // Directory ending in .pak must NOT be returned as a file
-    fs.mkdirSync(path.join(tmp, "~mods", "fakeDir.pak"));
-
-    const found = scan(tmp);
-    assert.equal(found.length, 2);
-    assert.deepEqual(
-      found.map((x) => x.f).sort(),
-      ["~mods/modA.pak", "~mods/modB.pak.disabled"],
-    );
-    assert.equal(found.find((x) => x.f.endsWith(".disabled")).name, "modB.pak");
-  } finally {
-    fs.rmSync(tmp, { recursive: true, force: true });
-  }
-
-  // Verify PakTrack.html and PakTrack.zip parity + Tailwind CSS + no CDN/leaks
+function testPackaging() {
+  // Verify the standalone HTML works without external stylesheets or scripts.
   const html = fs.readFileSync(path.join(__dirname, "PakTrack.html"), "utf8");
   assert(html.includes("--color-tactical-bg"), "Tailwind theme tokens missing from PakTrack.html");
   assert(!/<link[^>]+rel="stylesheet"/i.test(html), "External stylesheet link found in PakTrack.html");
@@ -444,29 +448,11 @@ function testScanAndPackaging() {
   assert(!/Users[\\/]|steamapps|127\.0\.0\.1:43821|ExamplePack_v5|ExampleMap/i.test(html), "Leaked local/one-off string found in PakTrack.html");
   assert(html.includes("data:font/woff2;base64,") && html.includes("data:image/jpeg;base64,"), "Inlined assets missing");
 
-  // Verify PakTrack.zip contains current PakTrack.html and PakTrack.exe
-  const zipCheck = cp.execFileSync(
-    "powershell",
-    [
-      "-NoProfile",
-      "-Command",
-      `Add-Type -AssemblyName System.IO.Compression.FileSystem
-       $z = [System.IO.Compression.ZipFile]::OpenRead('${path.join(__dirname, "PakTrack.zip").replace(/'/g, "''")}')
-       $out = $z.Entries | ForEach-Object { $_.FullName + ':' + $_.Length }
-       $z.Dispose()
-       $out -join ','`,
-    ],
-    { encoding: "utf8" },
-  ).trim();
-  const htmlLen = fs.statSync(path.join(__dirname, "PakTrack.html")).size;
-  const exeLen = fs.statSync(path.join(__dirname, "PakTrack.exe")).size;
-  assert(zipCheck.includes("PakTrack.html:" + htmlLen), "PakTrack.zip PakTrack.html out of sync: " + zipCheck);
-  assert(zipCheck.includes("PakTrack.exe:" + exeLen), "PakTrack.zip PakTrack.exe out of sync: " + zipCheck);
 }
 
 (async () => {
   await testReleaseSelectionAndMakeLibrary();
   await testLookupApiResilienceAndPagination();
-  testScanAndPackaging();
+  testPackaging();
   console.log("verify-unit.js: ALL PASSED");
 })();

@@ -59,8 +59,6 @@ let html = read("public/index.html")
 const code = ["public/icons.js", "nexus.js", "public/app.js", "portable.js"]
   .map((f) => read(f).replace(/\/\/# sourceMappingURL=.*/g, ""))
   .join("\n;\n")
-  .replace("if(!window.portableScan)load();", "")
-  .replace(/if \(!window.portableScan\) load\(\);/, "")
   .replace(/<\/script/gi, "<\\/script");
 
 const licenses = ["barlow", "inter", "lucide"]
@@ -71,7 +69,7 @@ const licenses = ["barlow", "inter", "lucide"]
 html = html.replace(
   "</body>",
   () =>
-    "<script>window.portableScan=true;\n" +
+    "<script>\n" +
     code +
     '</script><script type="text/plain" id="licenses">' +
     licenses +
@@ -79,5 +77,3 @@ html = html.replace(
 );
 
 fs.writeFileSync(at("PakTrack.html"), html);
-
-

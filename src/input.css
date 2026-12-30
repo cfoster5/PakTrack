@@ -178,3 +178,7 @@
   dialog { width: 560px; }
   #details img { max-height: 320px; }
 }
+:is(select, button, a, [role="button"]):focus-visible {
+  outline: 2px solid #87aeff;
+  outline-offset: 2px;
+}

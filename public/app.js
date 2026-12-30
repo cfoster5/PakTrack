@@ -111,32 +111,6 @@ function draw() {
     : "";
   render();
 }
-async function load(refresh = false) {
-  $("scan").disabled = true;
-  $("scan").querySelector("span").textContent = refresh
-    ? "Scanning..."
-    : "Loading...";
-  try {
-    const res = await fetch(refresh ? "/refresh" : "/library", {
-      method: refresh ? "POST" : "GET",
-    });
-    if (!res.ok) throw Error();
-    data = await res.json();
-    $("connected").textContent = "Nexus Mods " + (refresh ? "synced" : "cache");
-    $("connected").classList.remove("off");
-    draw();
-  } catch (e) {
-    console.error(e);
-    $("connected").classList.add("off");
-    $("connected").textContent = "Scan unavailable";
-    $("notice").textContent = data
-      ? "Could not refresh Nexus data. Showing the previous scan."
-      : "Could not read the library. Check the Paks folder and reopen PakTrack.";
-  } finally {
-    $("scan").disabled = false;
-    $("scan").querySelector("span").textContent = "Rescan mods";
-  }
-}
 const badge = (x) =>
   '<span class="badge inline-flex items-center gap-1.5 rounded-md text-[10px] md:text-xs font-medium px-1.5 py-1.5 md:px-2.5 w-fit ' +
   (x.status === "Up to date"
@@ -379,14 +353,18 @@ async function recyclePak(x) {
   dialog.oncancel = (event) => event.preventDefault();
   dialog.onclick = null;
   try {
-    const response = await fetch("recycle", {method:"POST", headers:{"X-PakTrack-File":x.recycleToken}});
+    const response = await fetch("recycle", {
+      signal: AbortSignal.timeout(60000),
+      method: "POST",
+      headers: { "X-PakTrack-File": x.recycleToken },
+    });
     if (response.status !== 204) throw Error();
     data.rows = data.rows.filter(row => row !== x);
     dialog.close();
     draw();
     $("notice").textContent = "Removed " + x.f + ". To undo, restore it from the Recycle Bin and rescan.";
   } catch {
-    error.textContent = "Could not confirm removal. Check the folder, close the game and rescan before trying again.";
+    error.textContent = "Check for a Windows prompt, then check the folder and rescan. PakTrack could not confirm removal.";
   } finally {
     $("close").disabled = false;
     dialog.oncancel = null;
@@ -423,7 +401,7 @@ $("head").onclick = (e) => {
 };
 $("sort").onclick = () => sort("size");
 $("scan").onclick = () =>
-  window.portableScan ? window.portableScan() : load(true);
+  window.portableScan();
 const dialog = document.querySelector("dialog");
 $("close").onclick = () => dialog.close();
 function closeBackdrop(e) { if (e.target === dialog) dialog.close(); }
@@ -438,4 +416,3 @@ $("info").onclick = () =>
   );
 for (let id of ["search", "category", "status", "disabled"])
   $(id).oninput = render;
-if (!window.portableScan) load();

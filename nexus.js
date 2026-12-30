@@ -94,6 +94,7 @@ async function api(query, allowPartial = false) {
 async function batch(items, query, state) {
   const result = {};
   for (let i = 0; i < items.length; i += 5) {
+    if (state.rateLimited) break;
     const sub = items.slice(i, i + 5);
     const gql =
       "{" + sub.map((x, k) => "q" + k + ":" + query(x)).join(" ") + "}";
@@ -102,10 +103,12 @@ async function batch(items, query, state) {
       if (errors.length) state.partial = true;
       state.succeeded++;
       for (const [k, x] of sub.entries()) {
-        if (Object.prototype.hasOwnProperty.call(data, "q" + k)) {
+        const alias = "q" + k;
+        const incomplete = errors.some(e => e.path?.[0] === alias || (!e.path && data[alias] == null));
+        if (!incomplete && Object.hasOwn(data, alias)) {
           result[x] = data["q" + k];
         } else {
-          result[x] = null;
+          state.partial = true;
           state.failed++;
         }
       }
@@ -115,14 +118,7 @@ async function batch(items, query, state) {
       if (e.rateLimited) {
         if (state.succeeded === 0) throw e;
         state.partial = true;
-        for (const x of sub) {
-          result[x] = null;
-          state.failed++;
-        }
-        for (let j = i + 5; j < items.length; j++) {
-          result[items[j]] = null;
-          state.failed++;
-        }
+        state.failed += items.length - i;
         break;
       }
       let recovered = false;
@@ -140,7 +136,6 @@ async function batch(items, query, state) {
             continue;
           }
           if (err.rateLimited) state.rateLimited = true;
-          result[x] = null;
           state.failed++;
           state.partial = true;
           if (err.rateLimited) break;
@@ -164,6 +159,22 @@ function contentQuery(size, offset = 0) {
   );
 }
 
+function mergeCache(base, next) {
+  const fileMap = new Map();
+  for (const f of base?.files || []) {
+    fileMap.set(f.name.toLowerCase() + ":" + f.size, f);
+  }
+  for (const f of next?.files || []) {
+    fileMap.set(f.name.toLowerCase() + ":" + f.size, f);
+  }
+  return {
+    files: [...fileMap.values()],
+    mods: { ...(base?.mods || {}), ...(next?.mods || {}) },
+    releases: { ...(base?.releases || {}), ...(next?.releases || {}) },
+    time: next?.time || base?.time || 0,
+  };
+}
+
 async function lookup(files, onProgress) {
   const checked = files.map((x) => ({ ...x }));
   const sizes = [...new Set(checked.map((x) => Number(x.size)))];
@@ -180,7 +191,8 @@ async function lookup(files, onProgress) {
   const bySize = {};
   for (const size of sizes) {
     const first = pages[size];
-    if (!first) {
+    if (!Array.isArray(first?.nodes)) {
+      state.partial = true;
       bySize[size] = { nodes: null, totalCount: 0, truncated: false, failed: true };
       continue;
     }
@@ -263,6 +275,20 @@ async function lookup(files, onProgress) {
       "){fileId name version date category groupId primary}",
     state,
   );
+  // Failed queries must not replace a previous successful check with an empty match.
+  for (const x of checked) {
+    if (x.hits.some(h => !Object.hasOwn(mods, h.modId) ||
+        (mods[h.modId] && !Array.isArray(releases[h.modId])))) {
+      x.failed = true;
+      state.partial = true;
+    }
+  }
+  for (const id of validIds) {
+    if (!Array.isArray(releases[id])) {
+      delete mods[id];
+      delete releases[id];
+    }
+  }
   return {
     files: checked.filter((x) => !x.failed),
     mods,
@@ -412,6 +438,7 @@ function makeLibrary(local, root, cache) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    mergeCache,
     api,
     batch,
     lookup,

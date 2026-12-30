@@ -22,15 +22,18 @@ try {
     '"installdir" "Custom Name"',
   );
   fs.writeFileSync(path.join(root, "test.pak"), "hello");
+  fs.mkdirSync(path.join(root, "fakeDir.pak"));
   const scanned = scan();
+  assert.equal(scanned.files.length, 1);
   assert.equal(scanned.files[0].size, 5);
   assert.equal(scanned.skipped, 0);
-} finally {
+} catch (error) {
   fs.rmSync(testDir, { recursive: true, force: true });
+  throw error;
 }
 
 (async () => {
-  const proc = cp.spawn(exe, ["--test"]);
+  const proc = cp.spawn(exe, ["--test", testDir]);
   proc.stderr.on("data", (d) => console.error(d.toString()));
   const timer = setTimeout(() => proc.kill(), 65000);
   const pageErrors = [];
@@ -55,7 +58,8 @@ try {
       return route.fulfill({ contentType: "application/json", body: JSON.stringify({ data: {} }) });
     });
 
-    await p.goto(url);
+    const pageResponse = await p.goto(url);
+    assert((await pageResponse.body()).equals(fs.readFileSync(path.join(__dirname, "PakTrack.html"))), "Embedded HTML differs from standalone file");
     // Automatic Steam detection should run on launch (or show intro if RoN isn't installed on this host)
     await p.waitForFunction(
       () =>
@@ -103,6 +107,6 @@ try {
     proc.kill();
     clearTimeout(timer);
     if (b) await b.close();
+    fs.rmSync(testDir, { recursive: true, force: true });
   }
 })();
-

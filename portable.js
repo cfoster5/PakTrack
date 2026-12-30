@@ -23,21 +23,6 @@ function busy(running) {
       ? "Rescan mods"
       : "Choose Paks folder";
 }
-function mergeCache(base, next) {
-  const fileMap = new Map();
-  for (const f of base?.files || []) {
-    fileMap.set(f.name.toLowerCase() + ":" + f.size, f);
-  }
-  for (const f of next?.files || []) {
-    fileMap.set(f.name.toLowerCase() + ":" + f.size, f);
-  }
-  return {
-    files: [...fileMap.values()],
-    mods: { ...(base?.mods || {}), ...(next?.mods || {}) },
-    releases: { ...(base?.releases || {}), ...(next?.releases || {}) },
-    time: next?.time || base?.time || 0,
-  };
-}
 async function walk(dir, prefix = "", state = { list: [], skipped: 0 }) {
   try {
     for await (const item of dir.values()) {
@@ -269,7 +254,7 @@ async function detect() {
   await run(async () => {
     message("Looking for Ready or Not in Steam libraries…");
     try {
-      const response = await fetch("detect", { cache: "no-store" });
+      const response = await fetch("detect", { cache: "no-store", signal: AbortSignal.timeout(30000) });
       if (!response.ok) throw Error("Scanner unavailable");
       const result = await response.json();
       if (result) {

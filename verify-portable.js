@@ -131,6 +131,15 @@ function createMockNexusHandler() {
     assert.equal(await p.locator(".row").count(), 4);
     assert(await p.locator("#alt-picker").isVisible(), "Alternate picker button should remain accessible after scan");
 
+    for (const [width, expected] of [[2048,144],[3413,192],[5120,192]]) {
+      await p.setViewportSize({width,height:1000});
+      const metrics = await p.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.querySelector(".thumb").getBoundingClientRect().width
+      ]);
+      assert.deepEqual(metrics,[width,expected]);
+    }
+    await p.setViewportSize({width:1400,height:980});
     // Verify statuses & preserved names
     const bodyText = await p.locator("#rows").innerText();
     assert(bodyText.includes("SWAT Tactical Pack"), "Should preserve SWAT uppercase name");
@@ -158,6 +167,7 @@ function createMockNexusHandler() {
     await ambRow.focus();
     await p.keyboard.press("Space");
     await p.waitForSelector("dialog[open]");
+    assert.equal(await p.locator("#delete-pak").count(),0);
     const dlgText = await p.locator("#details").innerText();
     assert(dlgText.includes("Candidate Mod One") && dlgText.includes("Candidate Mod Two"));
     await p.click("#close");
