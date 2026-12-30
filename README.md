@@ -40,33 +40,6 @@ PakTrack sends file sizes, including sizes of disabled files, and public mod IDs
 
 You can still see local sizes offline. If a rescan fails, PakTrack keeps previous matches in memory for that session. Closing the tab clears them.
 
-## Build from source
-
-On Windows, install Node.js 22 or newer. The launcher needs the .NET Framework C# compiler at `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe`. Run these commands in PowerShell from the repository root.
-
-```powershell
-npm.cmd ci
-.\package.ps1
-```
-
-The script builds the HTML page with Tailwind CSS. It embeds the page in the launcher and puts both files in `PakTrack.zip`. If PowerShell blocks scripts, run the build commands below in the same window.
-
-```powershell
-node build.js
-if ($LASTEXITCODE) {throw "HTML build failed"}
-& "$env:windir\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /reference:System.Web.Extensions.dll /reference:System.Windows.Forms.dll /resource:PakTrack.html /out:PakTrack.exe PakTrack.cs
-if ($LASTEXITCODE) {throw "Launcher build failed"}
-Compress-Archive -LiteralPath PakTrack.exe,PakTrack.html -DestinationPath PakTrack.zip -Force
-```
-
-For the HTML page alone, run `npm.cmd run build`.
-
-Run the tests after building the ZIP. The browser tests use an installed copy of Chrome.
-
-```powershell
-npm.cmd run test:unit
-npm.cmd run test:portable
-npm.cmd run test:launcher
-```
+## Credits
 
 PakTrack is an unofficial tool. The banner uses [Ready or Not artwork from Steam](https://store.steampowered.com/app/1144200/Ready_or_Not/). The Inter, Barlow, and Lucide licenses are in [public](public/).
