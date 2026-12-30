@@ -54,4 +54,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: gh release create "$TAG" PakTrack.zip PakTrack.html --verify-tag --title "PakTrack $TAG" --notes "Open PakTrack.html to choose a folder. For automatic Steam detection and Recycle Bin access, extract PakTrack.zip and run PakTrack.exe."
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" PakTrack.zip PakTrack.html --clobber
+          else
+            gh release create "$TAG" PakTrack.zip PakTrack.html --verify-tag --title "PakTrack $TAG" --notes "Open PakTrack.html to choose a folder. For automatic Steam detection and Recycle Bin access, extract PakTrack.zip and run PakTrack.exe."
+          fi
