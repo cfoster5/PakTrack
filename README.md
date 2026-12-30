@@ -8,7 +8,7 @@ PakTrack lists the Ready or Not mods in your Paks folder, shows how much space t
 2. Open `PakTrack.exe`. It looks for Ready or Not in the default Steam folder, then checks your other Steam libraries. Your browser opens a local dashboard.
 3. Wait for the Nexus check to finish. Choose **Needs review** in the status filter to see which files need a closer look.
 
-You don't need Node.js, a Nexus account, or an API key. To check new mods, click **Rescan mods**. After replacing the app with a newer version, run the new executable and use the tab it opens. Refreshing an old tab keeps you on the old version.
+You don't need Node.js, a Nexus account, or an API key. To check new mods, click **Rescan mods**.
 
 ## Pick a folder yourself
 
