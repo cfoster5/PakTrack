@@ -11,7 +11,9 @@ Choose one based on the features you want. Each works on its own.
 
 Neither version needs an installer, a Nexus account, or an API key. After you change your mods, click **Rescan mods**.
 
-## Pick a folder yourself
+## Optional folder selection
+
+Skip this step if the Windows launcher found your game. Choose the Paks folder yourself if you opened PakTrack.html or the launcher couldn't find Ready or Not.
 
 In Steam, right-click Ready or Not and open **Manage**, then choose **Browse local files**. Inside that folder, follow `ReadyOrNot\Content\Paks`. Click **Choose Paks folder** in PakTrack and select that same folder. If your browser blocks access to Program Files, use the alternate folder picker.
 
